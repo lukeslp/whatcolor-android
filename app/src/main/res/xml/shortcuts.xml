@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bundled build: shortcuts open the app's own activity on a tab. No web address is involved. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="camera"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_camera_short"
+        android:shortcutLongLabel="@string/shortcut_camera_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="one.whatcoloristhis.offline"
+            android:targetClass="one.whatcoloristhis.offline.WhatColorActivity"
+            android:data="whatcolor://open?tab=camera" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="upload"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_upload_short"
+        android:shortcutLongLabel="@string/shortcut_upload_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="one.whatcoloristhis.offline"
+            android:targetClass="one.whatcoloristhis.offline.WhatColorActivity"
+            android:data="whatcolor://open?tab=upload" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="random"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_random_short"
+        android:shortcutLongLabel="@string/shortcut_random_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="one.whatcoloristhis.offline"
+            android:targetClass="one.whatcoloristhis.offline.WhatColorActivity"
+            android:data="whatcolor://open?tab=random" />
+    </shortcut>
+</shortcuts>

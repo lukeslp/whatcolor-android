@@ -1,0 +1,1 @@
+You can now run the 14-plate color vision screening in Settings, even in airplane mode. If you get a suggested palette setting, tap Use setting to try it. Your preference stays the same unless you change it.

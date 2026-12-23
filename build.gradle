@@ -1,0 +1,21 @@
+/*
+ * File Purpose: Configure shared Android build repositories and AGP tooling.
+ * Primary Components: Android Gradle Plugin classpath and dependency sources.
+ * Inputs/Outputs: Resolves build plugins/dependencies for the app module.
+ */
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.10.1'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}

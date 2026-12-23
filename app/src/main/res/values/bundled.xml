@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="webview_too_old">This app needs a newer Android System WebView. Update it in your app store or system settings, then open the app again.</string>
+    <string name="no_app_for_link">No app on this device can open that link.</string>
+    <string name="no_file_picker">No file picker was found on this device.</string>
+</resources>
