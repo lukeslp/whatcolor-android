@@ -15,6 +15,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -76,6 +77,7 @@ public class WhatColorActivity extends AppCompatActivity {
     private WebViewAssetLoader assetLoader;
     private Set<String> webFiles = Collections.emptySet();
     private OnBackPressedCallback backInPage;
+    private boolean dialogOpen;
     private ShellBridge bridge;
     private PermissionRequest pendingCamera;
     private ValueCallback<Uri[]> pendingFiles;
@@ -174,7 +176,11 @@ public class WhatColorActivity extends AppCompatActivity {
         backInPage = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack();
+                if (dialogOpen) {
+                    webView.evaluateJavascript("window.dispatchEvent(new Event('android-back'))", null);
+                } else if (webView.canGoBack()) {
+                    webView.goBack();
+                }
             }
         };
         getOnBackPressedDispatcher().addCallback(this, backInPage);
@@ -282,7 +288,18 @@ public class WhatColorActivity extends AppCompatActivity {
         }
     }
 
+    // Page dialogs don't add WebView history entries. At the root Android handles Back.
+    void setDialogOpen(boolean open) {
+        dialogOpen = open;
+        backInPage.setEnabled(open || webView.canGoBack());
+    }
+
     private final class PageClient extends WebViewClient {
+        @Override
+        public void onPageStarted(WebView view, String url, Bitmap favicon) {
+            setDialogOpen(false);
+        }
+
 
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -316,9 +333,7 @@ public class WhatColorActivity extends AppCompatActivity {
 
         @Override
         public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
-            // Back returns from the Info page to the app; on the app's own
-            // page it is left to the system, which closes the app.
-            backInPage.setEnabled(view.canGoBack());
+            setDialogOpen(dialogOpen);
         }
 
         @Override

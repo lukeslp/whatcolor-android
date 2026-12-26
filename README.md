@@ -4,6 +4,8 @@ I’m colorblind. When people find out, they point at something and ask me, “W
 
 Aim your camera at a shirt or tap a spot in a photo. The app gives you a color family, a description like “light muted blue,” and the closest match among 31,898 names. If you’re comparing two shirts, pin the first color and point the camera at the second. You can also save a swatch with a label you’ll recognize later.
 
+Tap the hex code to copy the closest named color. Open Info to compare it with the exact color you sampled. On Android, Back closes Info first, then the result.
+
 <p>
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="215" alt="A point on a leaf identified as green">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="215" alt="Palette suggestions with named swatches and contrast pairs">
@@ -38,7 +40,7 @@ node --test tests/*.test.cjs
 ./gradlew lintRelease assembleRelease
 ```
 
-The Node tests cover color differences, plate definitions, scoring and retakes. They use Node’s built-in test runner. The release build produces an unsigned APK in `app/build/outputs/apk/release/`.
+The Node tests cover color differences, plate definitions, scoring, retakes, dialog navigation, camera permissions and color sharing. They use Node’s built-in test runner. The release build produces an unsigned APK in `app/build/outputs/apk/release/`.
 
 The [Android activity](app/src/main/java/one/whatcoloristhis/offline/WhatColorActivity.java) serves the [picker and screening](app/src/main/assets/www/) from the APK. You can inspect both pages without a web build step.
 

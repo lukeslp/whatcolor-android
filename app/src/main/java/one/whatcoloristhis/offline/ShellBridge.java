@@ -1,7 +1,6 @@
 /*
- * File Purpose: Give the bundled page the two things a WebView lacks and the
- *   page already knows how to use: navigator.share for text (the Share
- *   button) and for a file (Export on the Saved tab).
+ * File Purpose: Connect the bundled page to Android Back, app settings,
+ *   sharing and file export.
  * Primary Components: the message listener the page posts to (see
  *   assets/shell.js), the Android share sheet, and the "save as" picker.
  * Inputs/Outputs: JSON messages from the app's own origin in; a share
@@ -14,6 +13,7 @@ import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
+import android.provider.Settings;
 import android.util.Base64;
 import android.webkit.WebView;
 
@@ -63,7 +63,17 @@ final class ShellBridge implements WebViewCompat.WebMessageListener {
         try {
             JSONObject request = new JSONObject(text);
             String kind = request.optString("kind");
-            if ("share-text".equals(kind)) {
+            if ("dialog-state".equals(kind)) {
+                activity.setDialogOpen(request.getBoolean("open"));
+            } else if ("app-settings".equals(kind)) {
+                Intent settings = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", activity.getPackageName(), null));
+                try {
+                    activity.startActivity(settings);
+                } catch (ActivityNotFoundException ignored) {
+                    // The page also gives the manual path through Settings.
+                }
+            } else if ("share-text".equals(kind)) {
                 shareText(request.optString("title"), request.optString("text"));
             } else if ("save-file".equals(kind)) {
                 saveFile(request.optInt("id"), request.optString("name"), request.optString("type"),

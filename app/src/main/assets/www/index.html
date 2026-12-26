@@ -315,9 +315,8 @@
         }
         .camera-message p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
         .camera-message .msg-icon { font-size: 2.5rem; opacity: 0.6; }
-        /* The camera problem screen: what happened, what to do, and two ways on.
-           It can be taller than a small phone, so it scrolls. */
-        .camera-message { overflow-y: auto; justify-content: flex-start; }
+        .camera-message { background: var(--bg); overflow-y: auto; justify-content: flex-start; }
+        .camera-message .btn-primary { color: #101010; }
         .camera-message:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
         .camera-message-body {
             margin: auto;
@@ -842,11 +841,16 @@
             .result-card { transition: none; }
         }
 
-        /* Floating area sits over the live source. The close X is now
-           a corner badge attached to the swatch (see .result-close
-           below), so the floating area only needs enough top space to
-           clear the badge's negative offset. */
+        /* The close button sits behind the swatch, leaving the hex independently tappable. */
+        #result-hero {
+            position: absolute;
+            inset: 0;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+        }
         .result-hero-floating {
+            position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -861,17 +865,7 @@
             box-shadow: 0 -4px 30px rgba(0,0,0,0.4);
         }
 
-        /* Tap-outside-the-swatch dismisses. The transparent area
-           around the swatch chip catches clicks and closes the card.
-           Swatch + tray-base stop click propagation so taps inside
-           those interactive zones don't dismiss. The dedicated X
-           close button is gone — minimalist, tap-off-to-close is the
-           canonical iOS sheet pattern. */
-        .result-hero-floating { cursor: pointer; }
-
-        /* Detected match — the visual hero. Background is the actual
-           sampled color (set inline by JS). Hex/name swap to a contrast
-           color also via JS. position: relative anchors the info badge. */
+        /* The swatch and hex both use the closest named color. */
         .result-hero-match {
             position: relative;
             width: 100%;
@@ -894,6 +888,11 @@
             text-transform: capitalize;
         }
         .result-hero-hex {
+            background: transparent;
+            color: inherit;
+            border: none;
+            min-height: 44px;
+            max-width: 100%;
             margin-top: 4px;
             font-size: 0.85rem;
             font-family: 'Courier New', monospace;
@@ -967,6 +966,12 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+        .result-hero-hex.hex-copy::after {
+            top: auto;
+            bottom: -10px;
+            background: var(--surface);
+            color: var(--text);
         }
         .hex-copy.copied::after {
             opacity: 1;
@@ -2208,7 +2213,8 @@
                     <ol id="camera-message-steps" hidden></ol>
                     <p id="camera-message-more" hidden></p>
                     <div class="camera-message-actions" id="camera-message-actions" hidden>
-                        <button class="btn btn-primary" id="camera-retry" type="button">Try again</button>
+                        <button class="btn btn-primary" id="camera-settings" type="button" hidden>App settings</button>
+                        <button class="btn btn-secondary" id="camera-retry" type="button">Try again</button>
                         <button class="btn btn-secondary" id="camera-upload" type="button">Upload a photo instead</button>
                     </div>
                 </div>
@@ -2370,16 +2376,11 @@
     <!-- ========== RESULT CARD (Hero) ========== -->
     <div class="result-overlay" id="result-overlay"></div>
     <div class="result-card" id="result-card" role="dialog" inert aria-modal="true" aria-label="Color identification result">
-        <!-- Floating area: transparent so the source (camera frame, photo)
-             stays visible behind. Tapping anywhere on the transparent
-             padding around the swatch dismisses the result — the X
-             close button was removed for minimalism (canonical iOS
-             sheet pattern: tap off to close). The swatch + buttons
-             below stop click propagation so they aren't dismissive. -->
-        <div class="result-hero-floating" id="result-hero" role="button" aria-label="Tap outside the swatch to close" aria-describedby="result-hero-name result-hero-hex" tabindex="0">
+        <div class="result-hero-floating">
+            <button id="result-hero" type="button" aria-label="Close result" aria-describedby="result-hero-name result-hero-hex"></button>
             <div class="result-hero-match" id="result-hero-match">
                 <div class="result-hero-name" id="result-hero-name"></div>
-                <div class="result-hero-hex hex-copy" id="result-hero-hex"></div>
+                <button type="button" class="result-hero-hex hex-copy" id="result-hero-hex" hidden></button>
             </div>
         </div>
         <div style="display:flex;justify-content:center;padding:0 20px 8px;">
@@ -2415,7 +2416,7 @@
                         </svg>
                         Info
                     </button>
-                    <button class="btn-icon" id="btn-share" aria-label="Share this color's name and hex">
+                    <button class="btn-icon" id="btn-share" aria-label="Share the closest match by name and hex">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
                             <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>
@@ -2455,7 +2456,7 @@
                  down. -->
             <div class="detail-harmonies detail-harmonies-top" id="detail-harmonies">
                 <div class="detail-values-grid">
-                    <button class="detail-grid-cell hex-copy" id="detail-cell-hex" type="button" aria-label="Copy hex value">
+                    <button class="detail-grid-cell hex-copy" id="detail-cell-hex" type="button" aria-label="Copy closest match hex value">
                         <span class="detail-grid-key">Hex</span>
                         <span class="detail-grid-val" id="detail-modal-hex"></span>
                     </button>
@@ -2580,6 +2581,12 @@
         const stack = [];
         const top = () => stack[stack.length - 1];
 
+        function reportDialogs() {
+            window.WhatColorShell?.postMessage(JSON.stringify({ kind: 'dialog-state', open: !!top() }));
+        }
+        window.addEventListener('pageshow', reportDialogs);
+        window.addEventListener('android-back', () => top()?.dismiss());
+
         function sync() {
             const active = top();
             for (const el of document.body.children) {
@@ -2594,6 +2601,7 @@
         function open(dialog, initial, dismiss, trigger = document.activeElement, backdrop = null) {
             if (!stack.some(entry => entry.dialog === dialog)) {
                 stack.push({ dialog, initial, dismiss, trigger, backdrop });
+                if (stack.length === 1) reportDialogs();
             }
             sync();
             if (top().dialog === dialog) initial.focus({ preventScroll: true });
@@ -2603,6 +2611,7 @@
             const index = stack.findIndex(entry => entry.dialog === dialog);
             if (index < 0) return;
             const [entry] = stack.splice(index, 1);
+            if (!stack.length) reportDialogs();
             sync();
             if (index !== stack.length) return;
             const target = replacement || entry.trigger;
@@ -2672,6 +2681,7 @@
         const cameraMessageSteps = $('#camera-message-steps');
         const cameraMessageMore = $('#camera-message-more');
         const cameraMessageActions = $('#camera-message-actions');
+        const cameraSettingsBtn = $('#camera-settings');
         const cameraRetryBtn = $('#camera-retry');
         const cameraUploadBtn = $('#camera-upload');
         const cameraControls = $('#camera-controls');
@@ -3049,6 +3059,19 @@
         function cameraProblem(err) {
             const name = (err && err.name) || '';
             const ua = navigator.userAgent;
+            if (window.WHATCOLOR_SHELL === 'android') {
+                if (['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(name)) {
+                    return {
+                        title: 'Camera access is off',
+                        text: 'Open App settings, tap Permissions, then Camera. Allow access while using the app.',
+                        settings: true,
+                        retry: true
+                    };
+                }
+                if (name === 'CameraUnsupported') {
+                    return { title: 'Camera unavailable', text: 'You can still pick a photo from your device.', retry: false };
+                }
+            }
             if (name === 'CameraUnsupported') {
                 if (window.isSecureContext === false) {
                     return {
@@ -3118,24 +3141,6 @@
             cameraCrosshair.style.display = 'none';
             cameraControls.style.display = 'none';
             cameraMessage.style.display = 'flex';
-            if (window.WHATCOLOR_OFFLINE) {
-                // The iPhone app asks for the camera through iOS itself, and
-                // the choice lives in the Settings app. Its message and the
-                // move to Upload are unchanged.
-                cameraMessageTitle.hidden = true;
-                cameraMessageSteps.hidden = true;
-                cameraMessageMore.hidden = true;
-                cameraMessageActions.hidden = true;
-                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-                    cameraMessageText.textContent = 'Camera access was denied. You can still identify colors by uploading a photo.';
-                } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
-                    cameraMessageText.textContent = 'No camera found on this device. Switch to the Upload tab to identify colors from photos.';
-                } else {
-                    cameraMessageText.textContent = 'Could not access camera. Try the Upload tab instead.';
-                }
-                setTimeout(() => switchTab('tab-upload'), 1500);
-                return;
-            }
             // The message stays until the person chooses what to do next.
             const problem = cameraProblem(err);
             cameraMessageTitle.textContent = problem.title;
@@ -3150,6 +3155,7 @@
             cameraMessageSteps.hidden = !problem.steps;
             cameraMessageMore.textContent = problem.more || '';
             cameraMessageMore.hidden = !problem.more;
+            cameraSettingsBtn.hidden = !problem.settings;
             cameraRetryBtn.hidden = !problem.retry;
             cameraMessageActions.hidden = false;
             // Screen readers: move to the message so its title and text are
@@ -3166,6 +3172,9 @@
             }, 60);
         }
 
+        cameraSettingsBtn.addEventListener('click', () => {
+            window.WhatColorShell?.postMessage(JSON.stringify({ kind: 'app-settings' }));
+        });
         cameraRetryBtn.addEventListener('click', () => startCamera(true));
         cameraUploadBtn.addEventListener('click', () => {
             switchTab('tab-upload');
@@ -3645,6 +3654,8 @@
             resultHeroMatch.style.color = '';
             resultHeroName.textContent = '';
             resultHeroHex.textContent = '';
+            resultHeroHex.hidden = true;
+            delete resultHeroHex.dataset.copy;
 
             try {
                 const resp = await apiFetch('/match', {
@@ -3668,7 +3679,10 @@
                 resultHeroMatch.style.background = matchedHex;
                 resultHeroMatch.style.color = tc;
                 setLabel(resultHeroName, data.descriptor || match.name, data.descriptor ? spokenLabel(data) : match.name);
-                resultHeroHex.textContent = matchedHex;
+                resultHeroHex.textContent = 'Closest match ' + matchedHex;
+                resultHeroHex.dataset.copy = matchedHex;
+                resultHeroHex.setAttribute('aria-label', 'Copy closest match ' + matchedHex);
+                resultHeroHex.hidden = false;
 
                 currentApiData = data;
                 currentResult = {
@@ -3977,7 +3991,7 @@
             // matched name already follows in parentheses.
             const name = currentResult.spoken || currentResult.descriptor || currentResult.matchedName;
             const hex = currentResult.matchedHex.toUpperCase();
-            const text = name + ' (' + currentResult.matchedName + ') ' + hex;
+            const text = capitalize(name) + '. Closest match: ' + currentResult.matchedName + ' (' + hex + ').';
             const url = shareUrlFor(hex);
             if (navigator.share) {
                 try {
@@ -4055,18 +4069,7 @@
         }
 
         resultOverlay.addEventListener('click', hideResult);
-        // Tap on the floating transparent area dismisses. Clicks on
-        // the swatch (hex copy + interactive content) and the
-        // tray-base (action buttons) stop propagation so they don't
-        // also dismiss.
         resultHero.addEventListener('click', hideResult);
-        resultHeroMatch.addEventListener('click', (e) => e.stopPropagation());
-        document.querySelector('.result-tray-base')?.addEventListener('click', (e) => e.stopPropagation());
-        // Keyboard parity for tap-to-close: Enter or Space on the
-        // focused floating area triggers dismissal too.
-        resultHero.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) hideResult(); }
-        });
 
         // --- Settings ---
         const SETTINGS_KEY = 'whatcolor_settings';

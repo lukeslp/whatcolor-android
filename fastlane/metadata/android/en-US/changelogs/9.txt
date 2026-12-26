@@ -1,0 +1,1 @@
+Back now closes Info and the color result one at a time. If you denied camera access, you can open App settings from the Camera tab or choose a photo. The result and shared text now label the hex code as the closest match.
